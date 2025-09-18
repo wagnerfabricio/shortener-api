@@ -19,6 +19,7 @@ import register from '@/controllers/auth/register';
 import login from '@/controllers/auth/login';
 import logout from '@/controllers/auth/logout';
 import refreshToken from '@/controllers/auth/refreshToken';
+import forgotPassword from '@/controllers/auth/forgotPassword';
 
 /**
  * Middlewares
@@ -126,5 +127,28 @@ router.delete('/logout', expressRateLimit('basic'), authentication, logout);
  */
 
 router.get('/refresh-token', expressRateLimit('basic'), refreshToken);
+
+/**
+ * Post route to send reset password link
+ */
+router.post(
+  '/forgot-password',
+  expressRateLimit('basic'),
+  body('email')
+    .trim()
+    .notEmpty()
+    .withMessage('Email is required')
+    .isEmail()
+    .withMessage('Invalid email address')
+    .custom(async (email) => {
+      const userExists = await User.exists({ email }).exec();
+
+      if (!userExists) {
+        throw new Error('No user found with this email');
+      }
+    }),
+  validationError,
+  forgotPassword,
+);
 
 export default router;

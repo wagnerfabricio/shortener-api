@@ -37,6 +37,16 @@ const generateRefreshToken = (payload: TokenPayload): string => {
 };
 
 /**
+ * Generate a JWT token for reset password
+ */
+const generatePasswordResetToken = (payload: ResetLinkPayload): string => {
+  const resetToken = jwt.sign(payload, config.JWT_PASSWORD_RESET_SECRET, {
+    expiresIn: '1h',
+  });
+  return resetToken;
+};
+
+/**
  * Verify accessToken
  * @param accessToken
  */
@@ -52,9 +62,18 @@ const verifyRefreshToken = (refreshToken: string): string | JwtPayload => {
   return jwt.verify(refreshToken, config.JWT_REFRESH_SECRET);
 };
 
+/**
+ * Verify password reset token
+ */
+const verifyPasswordResetToken = (resetToken: string): string | JwtPayload => {
+  return jwt.verify(resetToken, config.JWT_PASSWORD_RESET_SECRET);
+};
+
 export {
   generateAccessToken,
+  generatePasswordResetToken,
   generateRefreshToken,
   verifyAccessToken,
   verifyRefreshToken,
+  verifyPasswordResetToken,
 };
