@@ -20,6 +20,7 @@ import login from '@/controllers/auth/login';
 import logout from '@/controllers/auth/logout';
 import refreshToken from '@/controllers/auth/refreshToken';
 import forgotPassword from '@/controllers/auth/forgotPassword';
+import resetPassword from '@/controllers/auth/resetPassword';
 
 /**
  * Middlewares
@@ -149,6 +150,22 @@ router.post(
     }),
   validationError,
   forgotPassword,
+);
+
+/**
+ * Post route to reset password
+ */
+router.post(
+  '/reset-password',
+  expressRateLimit('passReset'),
+  body('password')
+    .trim()
+    .notEmpty()
+    .withMessage('Password is required')
+    .isLength({ min: 8 })
+    .withMessage('Password must be at least 8 characters long'),
+  validationError,
+  resetPassword,
 );
 
 export default router;
