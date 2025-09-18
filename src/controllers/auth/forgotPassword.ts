@@ -4,6 +4,8 @@
 import { logger } from '@/lib/winston';
 import config from '@/config';
 import { generatePasswordResetToken } from '@/lib/jwt';
+import nodemailerTransport from '@/lib/nodemailer';
+import { resetPasswordTemplate } from '@/mailTemplates/resetPassword';
 
 /**
  * Models
@@ -19,8 +21,6 @@ type RequestBody = Pick<IUser, 'email'>;
 
 const forgotPassword = async (req: Request, res: Response) => {
   const { email } = req.body as RequestBody;
-  console.log('🚀 ~ forgotPassword ~ req.body:', req.body);
-  console.log('🚀 ~ forgotPassword ~ email:', email);
 
   try {
     const passwordResetToken = generatePasswordResetToken({ email });
@@ -33,7 +33,15 @@ const forgotPassword = async (req: Request, res: Response) => {
     if (!user) return;
 
     // Send the reset token to user email
-    //TODO: Add nodemailer to send emails;
+    await nodemailerTransport.sendMail({
+      from: '"Shortener" <contact@shortenerurl.com>',
+      to: email,
+      subject: 'Password Reset Request',
+      html: resetPasswordTemplate({
+        name: user.name,
+        resetLink: `${config.CLIENT_ORIGIN}/reset-password?token=${passwordResetToken}`,
+      }),
+    });
 
     // Store the reset token in user data and save
     user.passwordResetToken = passwordResetToken;
