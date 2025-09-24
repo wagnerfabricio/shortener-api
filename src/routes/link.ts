@@ -12,6 +12,7 @@ import expressRateLimit from '@/lib/expressRateLimit';
 import createShortLink from '@/controllers/link/createShortLink';
 import getMyLinks from '@/controllers/link/getMyLinks';
 import updateLinkById from '@/controllers/link/updateLinkById';
+import deleteLinkById from '@/controllers/link/deleteLinkById';
 
 /**
  * Middlewares
@@ -99,6 +100,17 @@ router.patch(
     }),
   validationError,
   updateLinkById,
+);
+
+// Delete route for link by id
+router.delete(
+  '/:linkId',
+  expressRateLimit('basic'),
+  authentication,
+  authorization(['user', 'admin']),
+  param('linkId').isMongoId().withMessage('Invalid link id'),
+  validationError,
+  deleteLinkById,
 );
 
 export default router;
