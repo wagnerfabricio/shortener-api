@@ -7,6 +7,7 @@ import { logger } from '@/lib/winston';
  * Models
  */
 import User from '@/models/user';
+import Link from '@/models/link';
 
 /**
  * Types
@@ -20,7 +21,7 @@ const deleteCurrentUser = async (
   try {
     const userId = req.userId;
 
-    //TODO: Delete all links associated with current user
+    await Link.deleteMany({ creator: userId });
     await User.deleteOne({ _id: userId });
 
     res.sendStatus(204);

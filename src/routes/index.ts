@@ -9,6 +9,7 @@ const router = Router();
 import authRoutes from '@/routes/auth';
 import userRoutes from '@/routes/user';
 import linkRoutes from '@/routes/link';
+import redirectRoutes from '@/routes/redirect';
 
 router.get('/', (req, res) => {
   res.status(200).json({
@@ -27,5 +28,8 @@ router.use('/users', userRoutes);
 
 // Link routes
 router.use('/links', linkRoutes);
+
+// Redirect routes
+router.use('/', redirectRoutes);
 
 export default router;
