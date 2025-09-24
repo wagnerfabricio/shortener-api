@@ -11,6 +11,7 @@ import expressRateLimit from '@/lib/expressRateLimit';
  */
 import createShortLink from '@/controllers/link/createShortLink';
 import getMyLinks from '@/controllers/link/getMyLinks';
+import updateLinkById from '@/controllers/link/updateLinkById';
 
 /**
  * Middlewares
@@ -70,6 +71,34 @@ router.get(
     .withMessage('Offset must be a positive number'),
   validationError,
   getMyLinks,
+);
+
+// Patch route to update logged user link by id
+router.patch(
+  '/:linkId',
+  expressRateLimit('basic'),
+  authentication,
+  authorization(['user', 'admin']),
+  param('linkId').isMongoId().withMessage('Invalid link id'),
+  body('title').optional().trim(),
+  body('destination')
+    .optional()
+    .trim()
+    .isURL()
+    .withMessage('Invalid destination url'),
+  body('backHalf')
+    .optional()
+    .trim()
+    .custom(async (backHalf) => {
+      // Check the backhalf is already in use
+      const backHalfExist = await Link.exists({ backHalf }).lean().exec();
+
+      if (backHalfExist) {
+        throw new Error('This backHalf is already in use');
+      }
+    }),
+  validationError,
+  updateLinkById,
 );
 
 export default router;
